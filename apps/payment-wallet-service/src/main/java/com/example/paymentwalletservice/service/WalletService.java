@@ -1,5 +1,6 @@
 package com.example.paymentwalletservice.service;
 
+import com.example.commoncontracts.event.DriverEarningPostedEvent;
 import com.example.paymentwalletservice.domain.entity.Payment;
 import com.example.paymentwalletservice.domain.entity.Wallet;
 import com.example.paymentwalletservice.domain.entity.WalletEntry;
@@ -9,6 +10,7 @@ import com.example.paymentwalletservice.domain.repository.WalletRepository;
 import com.example.paymentwalletservice.dto.WalletBalanceResponse;
 import com.example.paymentwalletservice.dto.WalletEntryResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,13 +29,16 @@ public class WalletService {
     private final WalletRepository walletRepository;
     private final WalletEntryRepository walletEntryRepository;
     private final PaymentRepository paymentRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public WalletService(WalletRepository walletRepository,
                          WalletEntryRepository walletEntryRepository,
-                         PaymentRepository paymentRepository) {
+                         PaymentRepository paymentRepository,
+                         ApplicationEventPublisher eventPublisher) {
         this.walletRepository = walletRepository;
         this.walletEntryRepository = walletEntryRepository;
         this.paymentRepository = paymentRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public Wallet getOrCreateWallet(UUID driverId) {
@@ -87,6 +92,16 @@ public class WalletService {
         commissionEntry.setAmount(commission.negate()); // Số tiền âm biểu thị khoản trừ
         commissionEntry.setReferenceCode("COMM-" + tripId.toString().substring(0, 8).toUpperCase());
         walletEntryRepository.save(commissionEntry);
+
+        // Phát event nội bộ sau khi tạo earning/commission ledger; publisher gửi sau transaction commit
+        // để identity service chỉ nhận một khoản thu đã được lưu thành công.
+        eventPublisher.publishEvent(new DriverEarningPostedEvent(
+                effectiveDriverId,
+                tripId,
+                fare.subtract(commission),
+                commission,
+                earningEntry.getReferenceCode()
+        ));
     }
 
     public List<WalletEntryResponse> getWalletHistory(UUID driverId) {

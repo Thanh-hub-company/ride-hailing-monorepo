@@ -421,7 +421,7 @@
                                                       "exec":  [
                                                                    "pm.test(\u0027Pending offers 200\u0027, function () { pm.response.to.have.status(200); });",
                                                                    "var offers = pm.response.json(); pm.expect(offers).to.be.an(\u0027array\u0027).and.not.empty;",
-                                                                   "pm.collectionVariables.set(\u0027offerId\u0027, offers[0].id);"
+                                                                   "pm.collectionVariables.set(\u0027offerId\u0027, offers[0].offerId);"
                                                                ]
                                                   }
                                    }

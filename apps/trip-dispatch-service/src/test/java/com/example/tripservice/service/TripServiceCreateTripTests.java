@@ -2,8 +2,10 @@ package com.example.tripservice.service;
 
 import com.example.commoncontracts.dto.FareQuoteDto;
 import com.example.commoncontracts.enums.OfferStatus;
+import com.example.commoncontracts.enums.DriverStatus;
 import com.example.commoncontracts.enums.ServiceType;
 import com.example.commoncontracts.enums.TripStatus;
+import com.example.commoncontracts.event.TripCompletedEvent;
 import com.example.tripservice.client.PricingClient;
 import com.example.tripservice.client.DriverDirectoryClient;
 import com.example.tripservice.domain.entity.DriverOffer;
@@ -11,8 +13,11 @@ import com.example.tripservice.domain.entity.Trip;
 import com.example.tripservice.domain.repository.DriverOfferRepository;
 import com.example.tripservice.domain.repository.TripRepository;
 import com.example.tripservice.dto.CreateTripRequest;
+import com.example.tripservice.dto.PendingOfferResponse;
 import com.example.tripservice.dto.TripResponse;
+import com.example.tripservice.event.TripCreatedEvent;
 import com.example.tripservice.exception.BusinessException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,12 +59,15 @@ class TripServiceCreateTripTests {
     @Mock
     private MatchingService matchingService;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private TripService tripService;
 
     @BeforeEach
     void setUp() {
         tripService = new TripService(tripRepository, driverOfferRepository, pricingClient,
-                driverDirectoryClient, matchingService);
+                driverDirectoryClient, matchingService, eventPublisher);
     }
 
     @Test
@@ -79,6 +87,7 @@ class TripServiceCreateTripTests {
         assertEquals(TripStatus.MATCHING, response.status());
         assertEquals(FARE, response.fareAmount());
         verify(tripRepository).save(any(Trip.class));
+        verify(eventPublisher).publishEvent(any(TripCreatedEvent.class));
     }
 
     @Test
@@ -99,6 +108,7 @@ class TripServiceCreateTripTests {
         tripService.createTrip(CUSTOMER_ID, request);
 
         verify(matchingService).createOfferForDriver(any(Trip.class), org.mockito.ArgumentMatchers.eq(driverId));
+        verify(eventPublisher).publishEvent(any(TripCreatedEvent.class));
     }
 
     @Test
@@ -223,6 +233,59 @@ class TripServiceCreateTripTests {
         assertEquals("DRIVER_ALREADY_ASSIGNED", exception.getCode());
         assertEquals(409, exception.getStatus().value());
         verify(tripRepository, never()).save(any(Trip.class));
+    }
+
+    @Test
+    void returnsPendingOffersWithOfferIdAndTripDetails() {
+        UUID tripId = UUID.randomUUID();
+        UUID driverId = UUID.randomUUID();
+        Trip trip = existingTrip(request("trip-pending-offer-001", FARE));
+        trip.setId(tripId);
+        DriverOffer pendingOffer = offer(tripId, driverId, OfferStatus.PENDING);
+        when(driverOfferRepository.findByDriverIdAndStatusOrderByExpiresAtAsc(driverId, OfferStatus.PENDING))
+                .thenReturn(List.of(pendingOffer));
+        when(tripRepository.findAllById(List.of(tripId))).thenReturn(List.of(trip));
+
+        List<PendingOfferResponse> response = tripService.getPendingOffers(driverId);
+
+        assertEquals(1, response.size());
+        assertEquals(pendingOffer.getId(), response.get(0).offerId());
+        assertEquals(tripId, response.get(0).tripId());
+        assertEquals(trip.getTripCode(), response.get(0).tripCode());
+        assertEquals(trip.getPickupLatitude(), response.get(0).pickupLatitude());
+        assertEquals(trip.getDropoffLongitude(), response.get(0).dropoffLongitude());
+        assertEquals(FARE, response.get(0).fareAmount());
+    }
+
+    @Test
+    void publishesTripCompletedEventAfterStatusUpdate() {
+        Trip trip = existingTrip(request("trip-complete-001", FARE));
+        trip.setId(UUID.randomUUID());
+        trip.setStatus(TripStatus.IN_TRIP);
+        trip.setDriverId(UUID.randomUUID());
+        when(tripRepository.findById(trip.getId())).thenReturn(Optional.of(trip));
+        when(tripRepository.save(any(Trip.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        TripResponse response = tripService.updateTripStatus(trip.getId(), trip.getDriverId(), TripStatus.COMPLETED);
+
+        assertEquals(TripStatus.COMPLETED, response.status());
+        verify(eventPublisher).publishEvent(any(TripCompletedEvent.class));
+    }
+
+    @Test
+    void rejectsPendingOffersWhenDriverBecomesUnavailable() {
+        UUID tripId = UUID.randomUUID();
+        UUID driverId = UUID.randomUUID();
+        DriverOffer pendingOffer = offer(tripId, driverId, OfferStatus.PENDING);
+        when(driverOfferRepository.findByDriverIdAndStatus(driverId, OfferStatus.PENDING))
+                .thenReturn(List.of(pendingOffer));
+
+        tripService.handleDriverAvailabilityChanged(
+                new com.example.commoncontracts.event.DriverAvailabilityChangedEvent(
+                        driverId, DriverStatus.AVAILABLE, DriverStatus.OFFLINE));
+
+        assertEquals(OfferStatus.REJECTED, pendingOffer.getStatus());
+        verify(driverOfferRepository).save(pendingOffer);
     }
 
     private CreateTripRequest request(String idempotencyKey, BigDecimal fareAmount) {

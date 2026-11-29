@@ -1,6 +1,7 @@
 package com.example.paymentwalletservice;
 
 import com.example.paymentwalletservice.dto.ProcessPaymentRequest;
+import com.example.commoncontracts.event.TripCompletedEvent;
 import com.example.paymentwalletservice.service.PaymentService;
 import com.example.paymentwalletservice.service.WalletService;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
         "spring.datasource.password=",
         "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
         "spring.jpa.hibernate.ddl-auto=create-drop",
+        "messaging.rabbitmq.enabled=false",
         "spring.kafka.bootstrap-servers=localhost:9092"
 })
 class PaymentServiceTests {
@@ -95,5 +97,25 @@ class PaymentServiceTests {
         assertNotNull(entries);
         assertFalse(entries.isEmpty());
         assertEquals(2, entries.size()); // TRIP_EARNING và PLATFORM_COMMISSION
+    }
+
+    @Test
+    void testCompletedTripEventSettlesPaymentAndWalletIdempotently() {
+        UUID tripId = UUID.randomUUID();
+        UUID customerId = UUID.randomUUID();
+        UUID driverId = UUID.randomUUID();
+        TripCompletedEvent event = new TripCompletedEvent(
+                tripId, customerId, driverId, new BigDecimal("30000.00"),
+                "VND", "E_WALLET"
+        );
+
+        paymentService.processCompletedTrip(event);
+        paymentService.processCompletedTrip(event);
+
+        var payment = paymentService.getPaymentByTripId(tripId);
+        var entries = walletService.getEntries(driverId, tripId);
+        assertEquals(customerId, payment.customerId());
+        assertEquals("E_WALLET", payment.paymentMethod());
+        assertEquals(2, entries.size());
     }
 }

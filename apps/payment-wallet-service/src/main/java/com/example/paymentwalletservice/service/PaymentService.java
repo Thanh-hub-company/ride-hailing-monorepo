@@ -1,5 +1,6 @@
 package com.example.paymentwalletservice.service;
 
+import com.example.commoncontracts.event.TripCompletedEvent;
 import com.example.paymentwalletservice.domain.entity.Payment;
 import com.example.paymentwalletservice.domain.repository.PaymentRepository;
 import com.example.paymentwalletservice.dto.PaymentResponse;
@@ -104,6 +105,34 @@ public class PaymentService {
         walletService.processTripEarning(driverId, savedPayment.getTripId(), savedPayment.getAmount());
 
         return mapToResponse(savedPayment);
+    }
+
+    @Transactional
+    public void processCompletedTrip(TripCompletedEvent event) {
+        // Từ chối event thiếu dữ liệu cốt lõi để không tạo payment/earning sai chuyến hoặc sai số tiền.
+        if (event == null || event.tripId() == null || event.customerId() == null
+                || event.driverId() == null || event.finalFare() == null
+                || event.finalFare().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Trip completion event is missing required payment data");
+        }
+
+        Payment payment = paymentRepository.findByTripId(event.tripId()).orElse(null);
+        if (payment == null) {
+            // Event có thể được gửi lại; tìm theo tripId trước để không tạo payment trùng.
+            payment = new Payment();
+            payment.setTripId(event.tripId());
+            payment.setCustomerId(event.customerId());
+            payment.setAmount(event.finalFare());
+            payment.setCurrency(event.currency() == null || event.currency().isBlank() ? "VND" : event.currency());
+            payment.setPaymentMethod(event.paymentMethod() == null || event.paymentMethod().isBlank()
+                    ? "CASH" : event.paymentMethod());
+            payment.setStatus("SUCCEEDED");
+            payment.setProviderRef("TRIP-" + event.tripId().toString().substring(0, 8).toUpperCase());
+            paymentRepository.save(payment);
+        }
+
+        // Ghi nhận khoản thu tài xế; WalletService kiểm tra idempotency theo chuyến.
+        walletService.processTripEarning(event.driverId(), event.tripId(), payment.getAmount());
     }
 
     private Map<String, Object> fetchTripDetails(UUID tripId) {

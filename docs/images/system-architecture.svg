@@ -1,0 +1,303 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 960" width="100%" height="100%" style="background:#0d1117; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <defs>
+    <!-- Gradients -->
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1f6feb"/>
+      <stop offset="100%" stop-color="#093988"/>
+    </linearGradient>
+    <linearGradient id="clientGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#238636"/>
+      <stop offset="100%" stop-color="#196127"/>
+    </linearGradient>
+    <linearGradient id="gwGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8957e5"/>
+      <stop offset="100%" stop-color="#553098"/>
+    </linearGradient>
+    <linearGradient id="serviceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#161b22"/>
+      <stop offset="100%" stop-color="#0d1117"/>
+    </linearGradient>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#21262d"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="eventGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d29922"/>
+      <stop offset="100%" stop-color="#9e6a03"/>
+    </linearGradient>
+    <linearGradient id="dbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#388bfd"/>
+      <stop offset="100%" stop-color="#1f6feb"/>
+    </linearGradient>
+    <linearGradient id="redisGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f85149"/>
+      <stop offset="100%" stop-color="#da3633"/>
+    </linearGradient>
+
+    <!-- Filters -->
+    <filter id="dropShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+
+    <!-- Arrow Markers -->
+    <marker id="arrowSync" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#58a6ff"/>
+    </marker>
+    <marker id="arrowAsync" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#d29922"/>
+    </marker>
+    <marker id="arrowWs" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#3fb950"/>
+    </marker>
+  </defs>
+
+  <style>
+    .title { font-size: 20px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 13px; fill: #8b949e; }
+    .layer-title { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
+    .card-title { font-size: 13px; font-weight: 700; fill: #58a6ff; }
+    .card-badge { font-size: 11px; font-weight: 600; fill: #f0883e; }
+    .card-text { font-size: 11px; fill: #c9d1d9; line-height: 1.4; }
+    .flow-text { font-size: 10px; font-weight: 600; fill: #8b949e; }
+  </style>
+
+  <!-- ================= BACKGROUND & HEADER ================= -->
+  <rect x="0" y="0" width="1200" height="960" fill="#0d1117"/>
+  
+  <!-- Header Bar -->
+  <rect x="25" y="15" width="1150" height="55" rx="8" fill="url(#headerGrad)" filter="url(#dropShadow)"/>
+  <text x="45" y="45" class="title">🚗 RIDE-HAILING MICROSERVICES PLATFORM — SYSTEM ARCHITECTURE</text>
+  <text x="960" y="47" font-size="12" font-weight="600" fill="#ffffff" opacity="0.9">Java 21 • Spring Boot 3</text>
+
+  <!-- ================= 1. CLIENT / PRESENTATION LAYER ================= -->
+  <g id="layer-client" transform="translate(25, 85)">
+    <rect x="0" y="0" width="1150" height="85" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5" filter="url(#dropShadow)"/>
+    <text x="20" y="22" class="layer-title" fill="#3fb950">📱 1. CLIENT / PRESENTATION LAYER</text>
+
+    <!-- Customer App -->
+    <rect x="180" y="32" width="230" height="42" rx="6" fill="#21262d" stroke="#238636" stroke-width="1.5"/>
+    <text x="200" y="52" font-size="12" font-weight="700" fill="#ffffff">🧑‍💼 Khách hàng (Customer App)</text>
+    <text x="200" y="66" font-size="10" fill="#8b949e">Mobile Flutter / React Native / Web</text>
+
+    <!-- Driver App -->
+    <rect x="480" y="32" width="230" height="42" rx="6" fill="#21262d" stroke="#238636" stroke-width="1.5"/>
+    <text x="500" y="52" font-size="12" font-weight="700" fill="#ffffff">🚗 Tài xế (Driver App)</text>
+    <text x="500" y="66" font-size="10" fill="#8b949e">GPS Stream &amp; STOMP WebSocket</text>
+
+    <!-- Admin Portal -->
+    <rect x="780" y="32" width="230" height="42" rx="6" fill="#21262d" stroke="#238636" stroke-width="1.5"/>
+    <text x="800" y="52" font-size="12" font-weight="700" fill="#ffffff">👑 Quản trị viên (Admin Portal)</text>
+    <text x="800" y="66" font-size="10" fill="#8b949e">Backoffice Management Web</text>
+  </g>
+
+  <!-- Flow Arrows: Client to Gateway -->
+  <path d="M 295 170 L 295 200 L 550 200 L 550 215" fill="none" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowSync)"/>
+  <path d="M 595 170 L 595 215" fill="none" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowSync)"/>
+  <path d="M 895 170 L 895 200 L 640 200 L 640 215" fill="none" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowSync)"/>
+
+  <!-- ================= 2. API GATEWAY & SECURITY LAYER ================= -->
+  <g id="layer-gateway" transform="translate(25, 215)">
+    <rect x="0" y="0" width="1150" height="75" rx="8" fill="#161b22" stroke="#8957e5" stroke-width="1.5" filter="url(#dropShadow)"/>
+    <text x="20" y="22" class="layer-title" fill="#a371f7">🛡️ 2. API GATEWAY &amp; SECURITY LAYER (Spring Cloud Gateway :8081)</text>
+
+    <rect x="20" y="32" width="260" height="32" rx="4" fill="#21262d" stroke="#30363d"/>
+    <text x="30" y="52" font-size="11" fill="#c9d1d9">🔒 Stateless JWT Auth Filter</text>
+
+    <rect x="300" y="32" width="260" height="32" rx="4" fill="#21262d" stroke="#30363d"/>
+    <text x="310" y="52" font-size="11" fill="#c9d1d9">⚡ Redis Rate Limiter &amp; Throttling</text>
+
+    <rect x="580" y="32" width="260" height="32" rx="4" fill="#21262d" stroke="#30363d"/>
+    <text x="590" y="52" font-size="11" fill="#c9d1d9">🔀 Dynamic Reverse Proxy Routing</text>
+
+    <rect x="860" y="32" width="270" height="32" rx="4" fill="#21262d" stroke="#30363d"/>
+    <text x="870" y="52" font-size="11" fill="#c9d1d9">🏷️ Forward Header (X-User-Id, Role)</text>
+  </g>
+
+  <!-- Flow Arrows: Gateway to Microservices -->
+  <path d="M 140 290 L 140 330" fill="none" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowSync)"/>
+  <path d="M 370 290 L 370 330" fill="none" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowSync)"/>
+  <path d="M 600 290 L 600 330" fill="none" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowSync)"/>
+  <path d="M 830 290 L 830 330" fill="none" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowSync)"/>
+  <path d="M 1060 290 L 1060 330" fill="none" stroke="#58a6ff" stroke-width="1.5" marker-end="url(#arrowSync)"/>
+
+  <!-- ================= 3. CORE BUSINESS MICROSERVICES LAYER ================= -->
+  <g id="layer-services" transform="translate(25, 330)">
+    <rect x="0" y="0" width="1150" height="185" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5" filter="url(#dropShadow)"/>
+    <text x="20" y="22" class="layer-title" fill="#58a6ff">⚙️ 3. CORE BUSINESS MICROSERVICES LAYER</text>
+
+    <!-- Service 1: User Driver Service -->
+    <g transform="translate(15, 32)">
+      <rect x="0" y="0" width="215" height="140" rx="6" fill="#21262d" stroke="#30363d" stroke-width="1.5"/>
+      <rect x="0" y="0" width="215" height="26" rx="6" fill="#1f6feb" opacity="0.2"/>
+      <text x="10" y="18" class="card-title">🔑 user-driver-service</text>
+      <text x="175" y="18" class="card-badge">:8085</text>
+      <text x="10" y="45" class="card-text">• Auth &amp; JWT Issuer</text>
+      <text x="10" y="65" class="card-text">• User / Driver Profiles</text>
+      <text x="10" y="85" class="card-text">• Driver Status Engine</text>
+      <text x="10" y="105" class="card-text">  (AVAILABLE / BUSY / OFFLINE)</text>
+      <text x="10" y="125" class="card-text">• Vehicle approval flow</text>
+    </g>
+
+    <!-- Service 2: Pricing Service -->
+    <g transform="translate(245, 32)">
+      <rect x="0" y="0" width="215" height="140" rx="6" fill="#21262d" stroke="#30363d" stroke-width="1.5"/>
+      <rect x="0" y="0" width="215" height="26" rx="6" fill="#1f6feb" opacity="0.2"/>
+      <text x="10" y="18" class="card-title">💵 pricing-service</text>
+      <text x="175" y="18" class="card-badge">:8084</text>
+      <text x="10" y="45" class="card-text">• Base Fare Engine</text>
+      <text x="10" y="65" class="card-text">• Haversine GPS Distance</text>
+      <text x="10" y="85" class="card-text">• Dynamic Surge Multiplier</text>
+      <text x="10" y="105" class="card-text">• Quote ID Lifecycle</text>
+      <text x="10" y="125" class="card-text">• Fare Verification API</text>
+    </g>
+
+    <!-- Service 3: Location Service -->
+    <g transform="translate(475, 32)">
+      <rect x="0" y="0" width="215" height="140" rx="6" fill="#21262d" stroke="#30363d" stroke-width="1.5"/>
+      <rect x="0" y="0" width="215" height="26" rx="6" fill="#1f6feb" opacity="0.2"/>
+      <text x="10" y="18" class="card-title">📡 location-service</text>
+      <text x="175" y="18" class="card-badge">:8083</text>
+      <text x="10" y="45" class="card-text">• GPS Telemetry Ingestion</text>
+      <text x="10" y="65" class="card-text">• Redis GEO Indexing</text>
+      <text x="10" y="85" class="card-text">• Radius Search API (R km)</text>
+      <text x="10" y="105" class="card-text">• Realtime WebSocket Server</text>
+      <text x="10" y="125" class="card-text">• Driver Live Tracking</text>
+    </g>
+
+    <!-- Service 4: Trip Dispatch Service -->
+    <g transform="translate(705, 32)">
+      <rect x="0" y="0" width="215" height="140" rx="6" fill="#21262d" stroke="#30363d" stroke-width="1.5"/>
+      <rect x="0" y="0" width="215" height="26" rx="6" fill="#1f6feb" opacity="0.2"/>
+      <text x="10" y="18" class="card-title">🚖 trip-dispatch-service</text>
+      <text x="175" y="18" class="card-badge">:8086</text>
+      <text x="10" y="45" class="card-text">• Matching Engine</text>
+      <text x="10" y="65" class="card-text">• Driver Offer Dispatch</text>
+      <text x="10" y="85" class="card-text">• Trip State Machine</text>
+      <text x="10" y="105" class="card-text">  (MATCHING ➔ COMPLETED)</text>
+      <text x="10" y="125" class="card-text">• Idempotent Booking</text>
+    </g>
+
+    <!-- Service 5: Payment Wallet Service -->
+    <g transform="translate(935, 32)">
+      <rect x="0" y="0" width="200" height="140" rx="6" fill="#21262d" stroke="#30363d" stroke-width="1.5"/>
+      <rect x="0" y="0" width="200" height="26" rx="6" fill="#1f6feb" opacity="0.2"/>
+      <text x="10" y="18" class="card-title">💳 payment-wallet-service</text>
+      <text x="160" y="18" class="card-badge">:8082</text>
+      <text x="10" y="45" class="card-text">• Idempotent Payments</text>
+      <text x="10" y="65" class="card-text">• Double-Entry Ledger</text>
+      <text x="10" y="85" class="card-text">• Driver Wallet Balances</text>
+      <text x="10" y="105" class="card-text">• +100% Trip Earning</text>
+      <text x="10" y="125" class="card-text">• -20% Platform Fee</text>
+    </g>
+  </g>
+
+  <!-- ================= 4. SHARED CORE LIBRARIES ================= -->
+  <g id="layer-shared" transform="translate(25, 530)">
+    <rect x="0" y="0" width="1150" height="50" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+    <text x="20" y="20" class="layer-title" fill="#f0883e">📦 4. SHARED CORE MODULES (libs/shared-core)</text>
+
+    <rect x="330" y="10" width="370" height="30" rx="4" fill="#21262d" stroke="#e3b341" stroke-width="1"/>
+    <text x="345" y="30" font-size="11" font-weight="600" fill="#f2cc60">📦 common-contracts</text>
+    <text x="495" y="30" font-size="10" fill="#8b949e">DTOs • Enums • State • Events</text>
+
+    <rect x="730" y="10" width="390" height="30" rx="4" fill="#21262d" stroke="#e3b341" stroke-width="1"/>
+    <text x="745" y="30" font-size="11" font-weight="600" fill="#f2cc60">📦 common-security</text>
+    <text x="895" y="30" font-size="10" fill="#8b949e">JWT Parser • Security Context</text>
+  </g>
+
+  <!-- ================= 5. ASYNCHRONOUS EVENT BUS ================= -->
+  <g id="layer-events" transform="translate(25, 595)">
+    <rect x="0" y="0" width="1150" height="110" rx="8" fill="#161b22" stroke="#d29922" stroke-width="1.5" filter="url(#dropShadow)"/>
+    <text x="20" y="24" class="layer-title" fill="#d29922">📬 5. ASYNCHRONOUS EVENT BUS / MESSAGE BROKER (RabbitMQ)</text>
+
+    <!-- Topic 1 -->
+    <rect x="20" y="38" width="260" height="60" rx="6" fill="#21262d" stroke="#d29922" stroke-width="1"/>
+    <text x="30" y="58" font-size="12" font-weight="700" fill="#e3b341">📨 trip-completed-events</text>
+    <text x="30" y="74" font-size="10" fill="#8b949e">Producer: trip-dispatch-service</text>
+    <text x="30" y="88" font-size="10" fill="#8b949e">Consumer: payment-wallet-service</text>
+
+    <!-- Topic 2 -->
+    <rect x="305" y="38" width="260" height="60" rx="6" fill="#21262d" stroke="#d29922" stroke-width="1"/>
+    <text x="315" y="58" font-size="12" font-weight="700" fill="#e3b341">📨 driver-status-events</text>
+    <text x="315" y="74" font-size="10" fill="#8b949e">Producer: user-driver-service</text>
+    <text x="315" y="88" font-size="10" fill="#8b949e">Consumer: location, trip-dispatch</text>
+
+    <!-- Topic 3 -->
+    <rect x="590" y="38" width="260" height="60" rx="6" fill="#21262d" stroke="#d29922" stroke-width="1"/>
+    <text x="600" y="58" font-size="12" font-weight="700" fill="#e3b341">📨 driver-earning-events</text>
+    <text x="600" y="74" font-size="10" fill="#8b949e">Producer: payment-wallet-service</text>
+    <text x="600" y="88" font-size="10" fill="#8b949e">Consumer: user-driver, notif-service</text>
+
+    <!-- Topic 4 -->
+    <rect x="875" y="38" width="255" height="60" rx="6" fill="#21262d" stroke="#d29922" stroke-width="1"/>
+    <text x="885" y="58" font-size="12" font-weight="700" fill="#e3b341">📨 driver-telemetry-events</text>
+    <text x="885" y="74" font-size="10" fill="#8b949e">Producer: Driver App / location</text>
+    <text x="885" y="88" font-size="10" fill="#8b949e">Target: Redis GEO &amp; WebSocket /topic</text>
+  </g>
+
+  <!-- ================= 6. PERSISTENCE & DATA STORAGE LAYER ================= -->
+  <g id="layer-storage" transform="translate(25, 720)">
+    <rect x="0" y="0" width="1150" height="215" rx="8" fill="#161b22" stroke="#388bfd" stroke-width="1.5" filter="url(#dropShadow)"/>
+    <text x="20" y="24" class="layer-title" fill="#58a6ff">🗄️ 6. PERSISTENCE &amp; STORAGE LAYER (Database-per-Service Pattern)</text>
+
+    <!-- Postgres 1 -->
+    <g transform="translate(20, 42)">
+      <rect x="0" y="0" width="210" height="155" rx="6" fill="#21262d" stroke="#388bfd" stroke-width="1.2"/>
+      <rect x="0" y="0" width="210" height="26" rx="6" fill="#1f6feb" opacity="0.3"/>
+      <text x="10" y="18" font-size="12" font-weight="700" fill="#79c0ff">🐘 identity_db (:5432)</text>
+      <text x="10" y="45" font-size="11" font-weight="600" fill="#c9d1d9">Tables:</text>
+      <text x="10" y="65" class="card-text">• users (UUID, auth)</text>
+      <text x="10" y="85" class="card-text">• driver_profiles (status)</text>
+      <text x="10" y="105" class="card-text">• refresh_tokens</text>
+      <text x="10" y="135" font-size="10" fill="#8b949e">Used by: user-driver-service</text>
+    </g>
+
+    <!-- Postgres 2 -->
+    <g transform="translate(250, 42)">
+      <rect x="0" y="0" width="210" height="155" rx="6" fill="#21262d" stroke="#388bfd" stroke-width="1.2"/>
+      <rect x="0" y="0" width="210" height="26" rx="6" fill="#1f6feb" opacity="0.3"/>
+      <text x="10" y="18" font-size="12" font-weight="700" fill="#79c0ff">🐘 pricing_db (:5432)</text>
+      <text x="10" y="45" font-size="11" font-weight="600" fill="#c9d1d9">Tables:</text>
+      <text x="10" y="65" class="card-text">• fare_quotes (quotes)</text>
+      <text x="10" y="85" class="card-text">  (pickup, dropoff, fare)</text>
+      <text x="10" y="105" class="card-text">  (expires_at, distance)</text>
+      <text x="10" y="135" font-size="10" fill="#8b949e">Used by: pricing-service</text>
+    </g>
+
+    <!-- Postgres 3 -->
+    <g transform="translate(480, 42)">
+      <rect x="0" y="0" width="210" height="155" rx="6" fill="#21262d" stroke="#388bfd" stroke-width="1.2"/>
+      <rect x="0" y="0" width="210" height="26" rx="6" fill="#1f6feb" opacity="0.3"/>
+      <text x="10" y="18" font-size="12" font-weight="700" fill="#79c0ff">🐘 trip_db (:5432)</text>
+      <text x="10" y="45" font-size="11" font-weight="600" fill="#c9d1d9">Tables:</text>
+      <text x="10" y="65" class="card-text">• trips (state machine)</text>
+      <text x="10" y="85" class="card-text">• driver_offers (dispatches)</text>
+      <text x="10" y="105" class="card-text">• idempotency_records</text>
+      <text x="10" y="135" font-size="10" fill="#8b949e">Used by: trip-dispatch-service</text>
+    </g>
+
+    <!-- Postgres 4 -->
+    <g transform="translate(710, 42)">
+      <rect x="0" y="0" width="210" height="155" rx="6" fill="#21262d" stroke="#388bfd" stroke-width="1.2"/>
+      <rect x="0" y="0" width="210" height="26" rx="6" fill="#1f6feb" opacity="0.3"/>
+      <text x="10" y="18" font-size="12" font-weight="700" fill="#79c0ff">🐘 wallet_db (:5432)</text>
+      <text x="10" y="45" font-size="11" font-weight="600" fill="#c9d1d9">Tables:</text>
+      <text x="10" y="65" class="card-text">• wallets (balances)</text>
+      <text x="10" y="85" class="card-text">• wallet_entries (ledger)</text>
+      <text x="10" y="105" class="card-text">• payments (idempotent)</text>
+      <text x="10" y="135" font-size="10" fill="#8b949e">Used by: payment-wallet</text>
+    </g>
+
+    <!-- Redis Store -->
+    <g transform="translate(940, 42)">
+      <rect x="0" y="0" width="190" height="155" rx="6" fill="#21262d" stroke="#f85149" stroke-width="1.2"/>
+      <rect x="0" y="0" width="190" height="26" rx="6" fill="#da3633" opacity="0.3"/>
+      <text x="10" y="18" font-size="12" font-weight="700" fill="#ff7b72">⚡ Redis 7 (:6379)</text>
+      <text x="10" y="45" font-size="11" font-weight="600" fill="#c9d1d9">In-Memory Engine:</text>
+      <text x="10" y="65" class="card-text">• driver:locations (GEO)</text>
+      <text x="10" y="85" class="card-text">  (GEOADD, GEORADIUS)</text>
+      <text x="10" y="105" class="card-text">• API Rate Limit Cache</text>
+      <text x="10" y="135" font-size="10" fill="#8b949e">Used by: location &amp; gateway</text>
+    </g>
+  </g>
+</svg>

@@ -1,10 +1,9 @@
 package com.example.tripservice.controller;
 
-import com.example.commoncontracts.enums.OfferStatus;
 import com.example.commonsecurity.annotation.CurrentUser;
 import com.example.commonsecurity.model.UserPrincipal;
-import com.example.tripservice.domain.entity.DriverOffer;
-import com.example.tripservice.domain.repository.DriverOfferRepository;
+import com.example.tripservice.dto.PendingOfferResponse;
+import com.example.tripservice.service.TripService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,15 +15,14 @@ import java.util.List;
 @RequestMapping("/api/v1/driver/offers")
 public class DriverOfferController {
 
-    private final DriverOfferRepository driverOfferRepository;
+    private final TripService tripService;
 
-    public DriverOfferController(DriverOfferRepository driverOfferRepository) {
-        this.driverOfferRepository = driverOfferRepository;
+    public DriverOfferController(TripService tripService) {
+        this.tripService = tripService;
     }
 
     @GetMapping("/pending")
-    public ResponseEntity<List<DriverOffer>> pendingOffers(@CurrentUser UserPrincipal currentUser) {
-        return ResponseEntity.ok(driverOfferRepository.findByDriverIdAndStatusOrderByExpiresAtAsc(
-                currentUser.getUserId(), OfferStatus.PENDING));
+    public ResponseEntity<List<PendingOfferResponse>> pendingOffers(@CurrentUser UserPrincipal currentUser) {
+        return ResponseEntity.ok(tripService.getPendingOffers(currentUser.getUserId()));
     }
 }

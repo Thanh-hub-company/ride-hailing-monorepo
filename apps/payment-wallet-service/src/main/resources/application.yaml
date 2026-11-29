@@ -4,6 +4,13 @@ server:
 spring:
   application:
     name: payment-wallet-service
+  rabbitmq:
+    host: localhost
+    port: 5672
+    connection-timeout: 2s
+    template:
+      retry:
+        enabled: false
   datasource:
     url: jdbc:postgresql://localhost:5432/wallet_db
     username: postgres
@@ -27,6 +34,10 @@ spring:
 
 wallet:
   platform-commission-rate: 0.20 # Hoa hồng nền tảng mặc định 20%
+
+messaging:
+  rabbitmq:
+    enabled: true
 
 jwt:
   secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970

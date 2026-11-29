@@ -4,6 +4,7 @@ import com.example.commonsecurity.annotation.CurrentUser;
 import com.example.commonsecurity.model.UserPrincipal;
 import com.example.tripservice.dto.AcceptOfferRequest;
 import com.example.tripservice.dto.CreateTripRequest;
+import com.example.tripservice.dto.PendingOfferResponse;
 import com.example.tripservice.dto.TripResponse;
 import com.example.tripservice.dto.UpdateTripStatusRequest;
 import com.example.tripservice.service.TripService;
@@ -20,9 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 import org.springframework.web.bind.annotation.RequestHeader;
 import java.util.List;
-import com.example.tripservice.domain.entity.DriverOffer;
-import com.example.commoncontracts.enums.OfferStatus;
-import com.example.tripservice.domain.repository.DriverOfferRepository;
 import com.example.tripservice.exception.BusinessException;
 
 @RestController
@@ -30,11 +28,9 @@ import com.example.tripservice.exception.BusinessException;
 public class TripController {
 
     private final TripService tripService;
-    private final DriverOfferRepository driverOfferRepository;
 
-    public TripController(TripService tripService, DriverOfferRepository driverOfferRepository) {
+    public TripController(TripService tripService) {
         this.tripService = tripService;
-        this.driverOfferRepository = driverOfferRepository;
     }
 
     @PostMapping
@@ -60,9 +56,8 @@ public class TripController {
     }
 
     @GetMapping({"/driver/offers/pending", "/offers/pending"})
-    public ResponseEntity<List<DriverOffer>> pendingOffers(@CurrentUser UserPrincipal currentUser) {
-        return ResponseEntity.ok(driverOfferRepository.findByDriverIdAndStatusOrderByExpiresAtAsc(
-                currentUser.getUserId(), OfferStatus.PENDING));
+    public ResponseEntity<List<PendingOfferResponse>> pendingOffers(@CurrentUser UserPrincipal currentUser) {
+        return ResponseEntity.ok(tripService.getPendingOffers(currentUser.getUserId()));
     }
 
     @PostMapping({"/driver/offers/{offerId}/accept", "/offers/{offerId}/accept"})

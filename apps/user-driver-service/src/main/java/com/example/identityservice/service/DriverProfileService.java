@@ -1,12 +1,14 @@
 package com.example.identityservice.service;
 
 import com.example.commoncontracts.enums.DriverStatus;
+import com.example.commoncontracts.event.DriverAvailabilityChangedEvent;
 import com.example.identityservice.domain.entity.DriverProfile;
 import com.example.identityservice.domain.entity.User;
 import com.example.identityservice.domain.repository.DriverProfileRepository;
 import com.example.identityservice.domain.repository.UserRepository;
 import com.example.identityservice.dto.DriverProfileResponse;
 import org.springframework.http.HttpStatus;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,10 +21,13 @@ public class DriverProfileService {
 
     private final DriverProfileRepository driverProfileRepository;
     private final UserRepository userRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public DriverProfileService(DriverProfileRepository driverProfileRepository, UserRepository userRepository) {
+    public DriverProfileService(DriverProfileRepository driverProfileRepository, UserRepository userRepository,
+                                ApplicationEventPublisher eventPublisher) {
         this.driverProfileRepository = driverProfileRepository;
         this.userRepository = userRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     public DriverProfileResponse getProfileByUserId(UUID userId) {
@@ -50,8 +55,14 @@ public class DriverProfileService {
         DriverProfile profile = driverProfileRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy hồ sơ tài xế"));
 
+        DriverStatus previousStatus = profile.getStatus();
+        if (previousStatus == newStatus) {
+            return getProfileByUserId(userId);
+        }
         profile.setStatus(newStatus);
         driverProfileRepository.save(profile);
+        // Tạo event nội bộ; publisher phát driver.status.changed lên RabbitMQ sau khi transaction commit.
+        eventPublisher.publishEvent(new DriverAvailabilityChangedEvent(userId, previousStatus, newStatus));
 
         return getProfileByUserId(userId);
     }

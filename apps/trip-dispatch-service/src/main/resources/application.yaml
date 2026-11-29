@@ -4,6 +4,13 @@ server:
 spring:
   application:
     name: trip-service
+  rabbitmq:
+    host: localhost
+    port: 5672
+    connection-timeout: 2s
+    template:
+      retry:
+        enabled: false
   datasource:
     url: jdbc:postgresql://localhost:5432/trip_db
     username: postgres
@@ -19,6 +26,9 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 trip:
   offer-timeout-seconds: 15 # Thời gian chờ tài xế phản hồi Offer
+  messaging:
+    rabbitmq:
+      enabled: true
 
 pricing-service:
   base-url: http://localhost:8084

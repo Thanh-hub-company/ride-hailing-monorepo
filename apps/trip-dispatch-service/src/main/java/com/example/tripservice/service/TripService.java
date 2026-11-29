@@ -1,6 +1,7 @@
 package com.example.tripservice.service;
 
 import com.example.commoncontracts.enums.OfferStatus;
+import com.example.commoncontracts.enums.DriverStatus;
 import com.example.commoncontracts.enums.TripStatus;
 import com.example.tripservice.domain.entity.DriverOffer;
 import com.example.tripservice.domain.entity.Trip;
@@ -9,9 +10,14 @@ import com.example.tripservice.domain.repository.TripRepository;
 import com.example.tripservice.client.PricingClient;
 import com.example.tripservice.client.DriverDirectoryClient;
 import com.example.tripservice.dto.CreateTripRequest;
+import com.example.tripservice.dto.PendingOfferResponse;
 import com.example.tripservice.dto.TripResponse;
+import com.example.tripservice.event.TripCreatedEvent;
+import com.example.commoncontracts.event.TripCompletedEvent;
+import com.example.commoncontracts.event.DriverAvailabilityChangedEvent;
 import com.example.commoncontracts.dto.FareQuoteDto;
 import com.example.tripservice.exception.BusinessException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,15 +37,17 @@ public class TripService {
     private final PricingClient pricingClient;
     private final DriverDirectoryClient driverDirectoryClient;
     private final MatchingService matchingService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public TripService(TripRepository tripRepository, DriverOfferRepository driverOfferRepository,
                        PricingClient pricingClient, DriverDirectoryClient driverDirectoryClient,
-                       MatchingService matchingService) {
+                       MatchingService matchingService, ApplicationEventPublisher eventPublisher) {
         this.tripRepository = tripRepository;
         this.driverOfferRepository = driverOfferRepository;
         this.pricingClient = pricingClient;
         this.driverDirectoryClient = driverDirectoryClient;
         this.matchingService = matchingService;
+        this.eventPublisher = eventPublisher;
     }
     @Transactional
     public TripResponse createTrip(UUID customerId, CreateTripRequest request) {
@@ -137,6 +145,20 @@ public class TripService {
         driverDirectoryClient.getAvailableDriverIds().stream()
                 .map(driverId -> matchingService.createOfferForDriver(savedTrip, driverId))
                 .toList();
+        // Báo có chuyến mới; TripCreatedRabbitPublisher sẽ gửi trip.created sau khi transaction commit.
+        eventPublisher.publishEvent(new TripCreatedEvent(
+                savedTrip.getId(),
+                savedTrip.getTripCode(),
+                savedTrip.getCustomerId(),
+                savedTrip.getServiceType(),
+                savedTrip.getStatus(),
+                savedTrip.getPickupLatitude(),
+                savedTrip.getPickupLongitude(),
+                savedTrip.getDropoffLatitude(),
+                savedTrip.getDropoffLongitude(),
+                savedTrip.getFareAmount(),
+                Instant.now()
+        ));
         return mapToResponse(savedTrip);
     }
 
@@ -224,13 +246,70 @@ public class TripService {
             trip.setCompletedAt(Instant.now());
         }
 
-        return mapToResponse(tripRepository.save(trip));
+        Trip updatedTrip = tripRepository.save(trip);
+        if (targetStatus == TripStatus.COMPLETED) {
+            // Báo chuyến hoàn tất; payment-wallet-service nhận event để tạo payment và ghi ledger thu nhập.
+            eventPublisher.publishEvent(new TripCompletedEvent(
+                    updatedTrip.getId(),
+                    updatedTrip.getCustomerId(),
+                    updatedTrip.getDriverId(),
+                    updatedTrip.getFareAmount(),
+                    "VND",
+                    updatedTrip.getPaymentMethod(),
+                    updatedTrip.getCompletedAt()
+            ));
+        }
+        return mapToResponse(updatedTrip);
+    }
+
+    @Transactional
+    public void handleDriverAvailabilityChanged(DriverAvailabilityChangedEvent event) {
+        if (event.newStatus() == DriverStatus.AVAILABLE) {
+            return;
+        }
+        driverOfferRepository.findByDriverIdAndStatus(event.driverId(), OfferStatus.PENDING)
+                .forEach(offer -> {
+                    offer.setStatus(OfferStatus.REJECTED);
+                    driverOfferRepository.save(offer);
+                });
     }
 
     public TripResponse getTripById(UUID tripId) {
         Trip trip = tripRepository.findById(tripId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy chuyến đi"));
         return mapToResponse(trip);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PendingOfferResponse> getPendingOffers(UUID driverId) {
+        List<DriverOffer> offers = driverOfferRepository.findByDriverIdAndStatusOrderByExpiresAtAsc(
+                driverId, OfferStatus.PENDING);
+        Map<UUID, Trip> tripsById = tripRepository.findAllById(
+                        offers.stream().map(DriverOffer::getTripId).distinct().toList())
+                .stream()
+                .collect(java.util.stream.Collectors.toMap(Trip::getId, trip -> trip));
+
+        return offers.stream()
+                .map(offer -> {
+                    Trip trip = tripsById.get(offer.getTripId());
+                    if (trip == null) {
+                        throw new IllegalStateException("Offer references a missing trip: " + offer.getId());
+                    }
+                    return new PendingOfferResponse(
+                            offer.getId(),
+                            trip.getId(),
+                            trip.getTripCode(),
+                            offer.getStatus(),
+                            trip.getServiceType(),
+                            trip.getPickupLatitude(),
+                            trip.getPickupLongitude(),
+                            trip.getDropoffLatitude(),
+                            trip.getDropoffLongitude(),
+                            trip.getFareAmount(),
+                            offer.getExpiresAt()
+                    );
+                })
+                .toList();
     }
 
     private void validateStateTransition(TripStatus current, TripStatus target) {
